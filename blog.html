@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestão de Seguros 360 | Inteligência em Riscos Corporativos & CMS</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Ícones Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              850: '#0f172a',
+              900: '#0b1120',
+              950: '#060a14',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#d97706',
+              600: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Estilos de tipografia para o conteúdo dos artigos */
+    .article-prose h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      line-height: 1.3;
+    }
+    .article-prose h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .article-prose p {
+      margin-bottom: 1.15rem;
+      line-height: 1.75;
+      color: #334155;
+    }
+    .article-prose ul {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+      margin-bottom: 1.25rem;
+      color: #334155;
+    }
+    .article-prose li {
+      margin-bottom: 0.5rem;
+      line-height: 1.65;
+    }
+    .article-prose blockquote {
+      border-left: 4px solid #d97706;
+      background-color: #fffbeb;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-style: italic;
+      color: #78350f;
+    }
+    .article-prose .risk-callout {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      padding: 1.25rem 1.5rem;
+      border-radius: 0.75rem;
+      margin: 1.5rem 0;
+      border-left: 4px solid #fbbf24;
+    }
+    .article-prose .risk-callout strong {
+      color: #fbbf24;
+    }
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast / Notificação Flutuante -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Cabeçalho Principal -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between h-auto py-3.5 md:h-20 gap-3">
+        <!-- Marca / Logo -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('home')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-extrabold shadow-lg">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span id="header-blog-title" class="text-lg sm:text-xl font-bold tracking-tight text-white block leading-none">Gestão de Seguros 360</span>
+            <span id="header-blog-subtitle" class="text-xs text-amber-400 font-medium tracking-wide">Inteligência em Riscos & Apólices</span>
+          </div>
+        </div>
+
+        <!-- Botões de Alternância de Modo (Leitor vs CMS Admin) -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="btn-mode-reader" onclick="app.switchMode('reader')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-amber-500 text-slate-950 shadow">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>Modo Leitor</span>
+          </button>
+          <button id="btn-mode-admin" onclick="app.switchMode('admin')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700">
+            <i data-lucide="sliders" class="w-4 h-4 text-amber-400"></i>
+            <span>Painel CMS & SEO</span>
+            <span id="pending-comments-badge" class="hidden bg-amber-500 text-slate-950 text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Categorias (Apenas no Modo Leitor) -->
+      <nav id="reader-nav" class="border-t border-slate-800/80 py-2.5 overflow-x-auto">
+        <div class="flex items-center justify-between gap-4 min-w-max">
+          <div id="category-pills" class="flex items-center gap-1.5">
+            <!-- Preenchido via JS -->
+          </div>
+          <div class="relative w-64 hidden md:block">
+            <input type="text" id="desktop-search" oninput="app.handleSearch(this.value)" placeholder="Buscar apólice, risco, sinistro..." class="w-full bg-slate-800/90 text-sm text-white placeholder-slate-400 rounded-lg pl-9 pr-3 py-1.5 border border-slate-700 focus:outline-none focus:border-amber-400 transition" />
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2"></i>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-grow">
+
+    <!-- ========================================================= -->
+    <!-- VISÃO 1: MODO LEITOR (HOME / FEED & LEITURA DE ARTIGO)    -->
+    <!-- ========================================================= -->
+    <div id="view-reader" class="block">
+      
+      <!-- Sub-visão: Feed de Artigos -->
+      <section id="reader-feed-section">
+        <!-- Hero Banner Corporativo -->
+        <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white py-12 sm:py-16 border-b border-slate-800">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-4">
+                <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                <span>Consultoria Técnica em Subscrição, Sinistros & Blindagem Patrimonial</span>
+              </div>
+              <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+                Gestão estratégica de seguros para blindar o seu negócio.
+              </h1>
+              <p class="text-slate-300 text-base sm:text-lg mb-6 leading-relaxed">
+                Análises técnicas de apólices empresariais, responsabilidade civil (E&O / D&O), gestão de frotas e engenharia de riscos para gestores, CFOs e corretores consultivos.
+              </p>
+              <!-- Busca Mobile -->
+              <div class="relative md:hidden mb-4">
+                <input type="text" id="mobile-search" oninput="app.handleSearch(this.value)" placeholder="Pesquisar artigos técnicos..." class="w-full bg-slate-800 text-sm text-white placeholder-slate-400 rounded-xl pl-10 pr-4 py-3 border border-slate-700 focus:outline-none focus:border-amber-400" />
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid de Publicações -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <div>
+              <h2 id="feed-heading" class="text-xl sm:text-2xl font-bold text-slate-900">Publicações Recentes</h2>
+              <p id="feed-subheading" class="text-sm text-slate-500">Artigos técnicos atualizados com foco em mitigação de sinistros.</p>
+            </div>
+            <span id="articles-count-badge" class="text-xs font-semibold bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full">0 artigos</span>
+          </div>
+
+          <div id="posts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
+            <!-- Cards gerados via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Sub-visão: Leitura de Artigo Completo -->
+      <section id="reader-article-section" class="hidden py-8 sm:py-12">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <!-- Botão Voltar -->
+          <button onclick="app.navigate('home')" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 mb-6 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm transition">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Voltar para todos os artigos</span>
+          </button>
+
+          <!-- Container do Artigo -->
+          <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <!-- Imagem de Capa -->
+            <div class="relative h-64 sm:h-80 w-full bg-slate-900">
+              <img id="view-post-image" src="" alt="Capa do artigo" class="w-full h-full object-cover opacity-90" onerror="this.src='https://placehold.co/1200x600/0f172a/fbbf24?text=Gestao+de+Seguros+360'" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+              <div class="absolute bottom-4 left-6 right-6 flex flex-wrap items-center gap-2">
+                <span id="view-post-category" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold uppercase tracking-wider">Categoria</span>
+                <span id="view-post-readtime" class="px-3 py-1 rounded-lg bg-slate-900/80 text-slate-200 text-xs font-medium backdrop-blur-sm">5 min de leitura</span>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-10">
+              <!-- Metadados -->
+              <div class="flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 mb-4 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-full bg-slate-900 text-amber-400 flex items-center justify-center font-bold">GS</div>
+                  <div>
+                    <span class="font-semibold text-slate-800 block">Equipe Técnica Gestão 360</span>
+                    <span id="view-post-date">Publicado em 10/12/2026</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="app.exportSinglePostHTML(app.currentPostId)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition" title="Baixar este post como arquivo HTML estático">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-amber-600"></i>
+                    <span>Baixar HTML</span>
+                  </button>
+                  <button onclick="app.editPostFromReader()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold transition">
+                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                    <span>Editar no CMS</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Título e Resumo -->
+              <h1 id="view-post-title" class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4 leading-tight"></h1>
+              <p id="view-post-excerpt" class="text-base sm:text-lg text-slate-600 font-medium mb-8 leading-relaxed border-l-4 border-slate-300 pl-4"></p>
+
+              <!-- Indicador Ativo de Tags/Pixels do Post (Transparência Técnica) -->
+              <div id="view-post-tracking-badge" class="mb-6 p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="activity" class="w-4 h-4 text-emerald-600"></i>
+                  <span><strong>Rastreamento & Conversão Ativos:</strong> <span id="view-post-tracking-summary">GTM Global + Evento Personalizado</span></span>
+                </div>
+                <span class="font-mono text-[11px] bg-slate-200/70 px-2 py-0.5 rounded text-slate-700" id="view-post-slug-display">/artigo</span>
+              </div>
+
+              <!-- Corpo do Artigo -->
+              <div id="view-post-content" class="article-prose text-base"></div>
+
+              <!-- Tags do Artigo -->
+              <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold uppercase text-slate-400 mr-1">Tópicos:</span>
+                <div id="view-post-tags" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- CTA de Conversão (Diagnóstico de Risco / Lead) -->
+              <div class="mt-10 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-6 sm:p-8 text-white shadow-lg border border-slate-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-xl">
+                  <span class="inline-block px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider">Auditoria Preventiva de Apólices</span>
+                  <h3 class="text-xl sm:text-2xl font-bold text-white">Sua empresa está realmente coberta em caso de sinistro?</h3>
+                  <p class="text-sm text-slate-300">Solicite uma revisão técnica das suas cláusulas de exclusão, limites máximos de garantia (LMG) e franquias com nossos especialistas.</p>
+                </div>
+                <a id="cta-whatsapp-link" href="#" target="_blank" onclick="app.trackConversionEvent('LeadDiagnosticoRisco')" class="w-full md:w-auto text-center px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg transition flex items-center justify-center gap-2 shrink-0">
+                  <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                  <span>Solicitar Diagnóstico Gratuito</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- SEÇÃO: QUEM VIU ESTE ARTIGO TAMBÉM VIU -->
+          <div class="mt-12">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-5 h-5 text-amber-500"></i>
+                  <span>Quem viu este artigo também viu</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">Recomendações selecionadas por afinidade de risco e categoria técnica</p>
+              </div>
+            </div>
+            <div id="related-posts-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <!-- Cards relacionados via JS -->
+            </div>
+          </div>
+
+          <!-- SEÇÃO: COMENTÁRIOS E DÚVIDAS TÉCNICAS -->
+          <div class="mt-12 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+            <h3 class="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
+              <i data-lucide="message-square" class="w-5 h-5 text-amber-600"></i>
+              <span>Discussão Técnica & Comentários (<span id="article-comments-count">0</span>)</span>
+            </h3>
+            <p class="text-sm text-slate-500 mb-6">Compartilhe sua dúvida sobre subscrição, regulação de sinistros ou cláusulas contratuais.</p>
+
+            <!-- Formulário de Novo Comentário -->
+            <form id="comment-form" onsubmit="app.submitComment(event)" class="bg-slate-50 p-5 rounded-xl border border-slate-200 mb-8 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Seu Nome / Cargo *</label>
+                  <input type="text" id="comment-author" required placeholder="Ex: Carlos Mendes - Gerente Financeiro" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:border-amber-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Empresa ou Segmento (Opcional)</label>
+                  <input type="text" id="comment-company" placeholder="Ex: Transportadora / Indústria" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:border-amber-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Comentário ou Dúvida *</label>
+                <textarea id="comment-text" rows="3" required placeholder="Escreva sua análise ou pergunta sobre este tema..." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:border-amber-500"></textarea>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <span id="moderation-notice" class="text-xs text-slate-500">Publicação imediata ativada.</span>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition flex items-center gap-2">
+                  <i data-lucide="send" class="w-4 h-4 text-amber-400"></i>
+                  <span>Publicar Comentário</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Lista de Comentários -->
+            <div id="comments-list" class="space-y-4">
+              <!-- Comentários via JS -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VISÃO 2: PAINEL ADMIN / CMS (WORDPRESS SIMPLIFICADO)      -->
+    <!-- ========================================================= -->
+    <div id="view-admin" class="hidden py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Barra Superior do CMS -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="layout-dashboard" class="w-6 h-6 text-amber-600"></i>
+              <span>Painel CMS — Gestão de Seguros</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500">Crie artigos, configure pixels de conversão (Google Ads / Meta), otimize SEO e exporte páginas HTML estáticas.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="app.openNewPostEditor()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-sm transition flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Novo Artigo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Abas de Navegação do CMS -->
+        <div class="flex overflow-x-auto gap-2 mb-6 pb-1">
+          <button onclick="app.switchAdminTab('posts')" id="tab-btn-posts" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white flex items-center gap-2 shrink-0">
+            <i data-lucide="file-text" class="w-4 h-4 text-amber-400"></i>
+            <span>Postagens & Exportação HTML</span>
+          </button>
+          <button onclick="app.switchAdminTab('editor')" id="tab-btn-editor" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 flex items-center gap-2 shrink-0">
+            <i data-lucide="pen-tool" class="w-4 h-4 text-amber-600"></i>
+            <span>Editor de Post + SEO + Pixels</span>
+          </button>
+          <button onclick="app.switchAdminTab('tracking')" id="tab-btn-tracking" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 flex items-center gap-2 shrink-0">
+            <i data-lucide="code-2" class="w-4 h-4 text-amber-600"></i>
+            <span>Tags Globais (GTM, Google Ads & Meta Pixel)</span>
+          </button>
+          <button onclick="app.switchAdminTab('comments')" id="tab-btn-comments" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 flex items-center gap-2 shrink-0">
+            <i data-lucide="message-circle" class="w-4 h-4 text-amber-600"></i>
+            <span>Moderação de Comentários</span>
+          </button>
+          <button onclick="app.switchAdminTab('backup')" id="tab-btn-backup" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 flex items-center gap-2 shrink-0">
+            <i data-lucide="database" class="w-4 h-4 text-amber-600"></i>
+            <span>Backup & GitHub Pages</span>
+          </button>
+        </div>
+
+        <!-- ABA 1: LISTA DE POSTAGENS -->
+        <div id="admin-tab-posts" class="admin-tab-content space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-bold">
+                    <th class="py-3.5 px-5">Artigo / Slug</th>
+                    <th class="py-3.5 px-4">Categoria</th>
+                    <th class="py-3.5 px-4">Score SEO</th>
+                    <th class="py-3.5 px-4">Tags / Pixels</th>
+                    <th class="py-3.5 px-5 text-right">Ações & Exportação</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-posts-table" class="divide-y divide-slate-100 text-sm">
+                  <!-- Preenchido via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 2: EDITOR DE POSTAGEM + SEO + PIXELS ESPECÍFICOS -->
+        <div id="admin-tab-editor" class="admin-tab-content hidden">
+          <form id="post-editor-form" onsubmit="app.savePost(event)" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Coluna Principal (Conteúdo) -->
+            <div class="lg:col-span-2 space-y-6">
+              <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <h2 id="editor-form-title" class="text-lg font-bold text-slate-900">Criar Nova Postagem</h2>
+                  <input type="hidden" id="edit-post-id" value="" />
+                  <button type="button" onclick="app.openNewPostEditor()" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Limpar Campos</button>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Título do Artigo *</label>
+                  <input type="text" id="edit-title" required oninput="app.onEditorInput()" placeholder="Ex: Seguro Cibernético para Empresas: O que a Apólice Realmente Cobre" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-base font-semibold focus:outline-none focus:border-amber-500" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Slug (URL Amigável)</label>
+                    <div class="flex items-center bg-slate-50 border border-slate-300 rounded-xl overflow-hidden">
+                      <span class="px-3 text-xs text-slate-400 font-mono">/</span>
+                      <input type="text" id="edit-slug" oninput="app.runSeoAnalysis()" placeholder="seguro-cibernetico-empresas" class="w-full py-2 pr-3 bg-transparent text-sm font-mono text-slate-700 focus:outline-none" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Categoria *</label>
+                    <select id="edit-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:border-amber-500">
+                      <option value="Riscos Empresariais">Riscos Empresariais</option>
+                      <option value="RC Profissional & D&O">RC Profissional & D&O</option>
+                      <option value="Frota & Logística">Frota & Logística</option>
+                      <option value="Benefícios & Vida">Benefícios & Vida</option>
+                      <option value="Sinistros & Compliance">Sinistros & Compliance</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Resumo / Linha Fina (Excerpt) *</label>
+                  <textarea id="edit-excerpt" rows="2" required oninput="app.runSeoAnalysis()" placeholder="Breve resumo técnico que aparece nos cards e no topo do artigo..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500"></textarea>
+                </div>
+
+                <!-- Barra de Ferramentas de Formatação Rápida -->
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <label class="block text-xs font-bold uppercase text-slate-600">Conteúdo do Artigo (HTML Rico) *</label>
+                    <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
+                      <button type="button" onclick="app.insertTag('<h2>', '</h2>')" class="px-2 py-1 text-xs font-bold bg-white rounded hover:bg-amber-100 text-slate-700 shadow-sm" title="Subtítulo H2">H2</button>
+                      <button type="button" onclick="app.insertTag('<h3>', '</h3>')" class="px-2 py-1 text-xs font-bold bg-white rounded hover:bg-amber-100 text-slate-700 shadow-sm" title="Subtítulo H3">H3</button>
+                      <button type="button" onclick="app.insertTag('<p>', '</p>')" class="px-2 py-1 text-xs font-semibold bg-white rounded hover:bg-amber-100 text-slate-700 shadow-sm" title="Parágrafo">P</button>
+                      <button type="button" onclick="app.insertTag('<strong>', '</strong>')" class="px-2 py-1 text-xs font-bold bg-white rounded hover:bg-amber-100 text-slate-700 shadow-sm" title="Negrito">B</button>
+                      <button type="button" onclick="app.insertTag('<ul>\n  <li>', '</li>\n  <li>Item 2</li>\n</ul>')" class="px-2 py-1 text-xs font-semibold bg-white rounded hover:bg-amber-100 text-slate-700 shadow-sm" title="Lista">Lista</button>
+                      <button type="button" onclick="app.insertTag('<blockquote>', '</blockquote>')" class="px-2 py-1 text-xs font-semibold bg-white rounded hover:bg-amber-100 text-slate-700 shadow-sm" title="Citação">Citação</button>
+                      <button type="button" onclick="app.insertTag('<div class=\'risk-callout\'><strong>Ponto Crítico na Apólice:</strong> ', '</div>')" class="px-2 py-1 text-xs font-bold bg-slate-900 text-amber-400 rounded hover:bg-slate-800 shadow-sm" title="Caixa de Alerta de Risco">+ Alerta de Risco</button>
+                    </div>
+                  </div>
+                  <textarea id="edit-content" rows="12" required oninput="app.runSeoAnalysis()" placeholder="<p>Escreva o conteúdo técnico do artigo aqui...</p>" class="w-full px-4 py-3 rounded-xl border border-slate-300 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tags (separadas por vírgula)</label>
+                    <input type="text" id="edit-tags" placeholder="sinistro, apólice empresarial, franquia, LMG" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500" />
+                    <p class="text-[11px] text-slate-400 mt-1">Usadas no algoritmo "Quem viu este também viu".</p>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Imagem de Capa (URL ou Preset)</label>
+                    <div class="flex gap-2">
+                      <input type="text" id="edit-image" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500" />
+                      <select onchange="if(this.value) document.getElementById('edit-image').value=this.value" class="px-2 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-medium text-slate-700">
+                        <option value="">Presets...</option>
+                        <option value="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80">Corporativo / Prédios</option>
+                        <option value="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80">Auditoria / Contratos</option>
+                        <option value="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80">Logística / Frota</option>
+                        <option value="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=80">Executivo D&O</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BLOCO DE TAGS E PIXELS ESPECÍFICOS DO POST (GOOGLE ADS / META PIXEL) -->
+              <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <i data-lucide="target" class="w-5 h-5 text-amber-600"></i>
+                      <span>Rastreamento & Conversão Exclusivos deste Post</span>
+                    </h3>
+                    <p class="text-xs text-slate-500">Estes códigos serão injetados apenas nesta página e incluídos no arquivo HTML exportado.</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Evento Google Ads / GA4 (Snippet JS)</label>
+                    <textarea id="edit-gads-event" rows="3" placeholder="gtag('event', 'conversion', {'send_to': 'AW-XXXXXXX/YYYYYY'});" class="w-full p-3 rounded-xl border border-slate-300 bg-slate-900 text-emerald-400 font-mono text-xs focus:outline-none focus:border-amber-500"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Evento Meta Pixel (Facebook/Instagram Ads)</label>
+                    <textarea id="edit-meta-event" rows="3" placeholder="fbq('trackCustom', 'InteresseSeguroEmpresarial', {categoria: 'Riscos'});" class="w-full p-3 rounded-xl border border-slate-300 bg-slate-900 text-sky-400 font-mono text-xs focus:outline-none focus:border-amber-500"></textarea>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Scripts Customizados Extras (Head/Body desta postagem — ex: LinkedIn Insight, Hotjar, RD Station)</label>
+                  <textarea id="edit-custom-scripts" rows="2" placeholder="<!-- Cole aqui qualquer tag HTML/JS adicional específica para esta postagem -->" class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 font-mono text-xs text-slate-700 focus:outline-none focus:border-amber-500"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Coluna Lateral (Yoast SEO Simplificado & Ações) -->
+            <div class="space-y-6">
+              <!-- Card de Ações de Publicação -->
+              <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-md space-y-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="rocket" class="w-4 h-4 text-amber-400"></i>
+                  <span>Publicar & Exportar</span>
+                </h3>
+                <p class="text-xs text-slate-300">Salve no navegador ou gere imediatamente o arquivo HTML estático otimizado.</p>
+                <div class="flex flex-col gap-2.5 pt-2">
+                  <button type="submit" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 shadow">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span>Salvar e Publicar no Blog</span>
+                  </button>
+                  <button type="button" onclick="app.saveAndExportCurrentEditor()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 transition flex items-center justify-center gap-2">
+                    <i data-lucide="file-code" class="w-4 h-4 text-amber-400"></i>
+                    <span>Salvar & Baixar HTML Único</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card de Otimização SEO (Estilo Yoast SEO) -->
+              <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="search-check" class="w-5 h-5 text-emerald-600"></i>
+                    <span>Otimização SEO</span>
+                  </h3>
+                  <span id="seo-score-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Analisando...</span>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Palavra-chave Foco (Focus Keyword)</label>
+                  <input type="text" id="edit-seo-keyword" oninput="app.runSeoAnalysis()" placeholder="Ex: auditoria de apólices" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <label class="font-bold text-slate-700">Meta Title (Título no Google)</label>
+                    <span id="meta-title-counter" class="text-slate-400">0/60</span>
+                  </div>
+                  <input type="text" id="edit-meta-title" oninput="app.runSeoAnalysis()" placeholder="Título otimizado para buscadores..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <label class="font-bold text-slate-700">Meta Description</label>
+                    <span id="meta-desc-counter" class="text-slate-400">0/160</span>
+                  </div>
+                  <textarea id="edit-meta-desc" rows="3" oninput="app.runSeoAnalysis()" placeholder="Descrição persuasiva que aparece nos resultados do Google..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-amber-500"></textarea>
+                </div>
+
+                <!-- Prévia Snippet Google -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Prévia no Google (SERP)</span>
+                  <div id="serp-preview-title" class="text-sm font-semibold text-blue-700 truncate">Título do Artigo | Gestão de Seguros 360</div>
+                  <div id="serp-preview-url" class="text-xs text-emerald-700 truncate">https://seusite.com.br/artigo.html</div>
+                  <div id="serp-preview-desc" class="text-xs text-slate-600 line-clamp-2 mt-0.5">A meta description configurada aparecerá aqui para atrair cliques qualificados.</div>
+                </div>
+
+                <!-- Checklist SEO Instantâneo -->
+                <div>
+                  <span class="text-xs font-bold text-slate-700 block mb-2">Checklist Técnico de SEO:</span>
+                  <ul id="seo-checklist" class="space-y-1.5 text-xs">
+                    <!-- Preenchido via JS -->
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- ABA 3: TAGS GLOBAIS (GOOGLE ADS, GTM, META PIXEL) -->
+        <div id="admin-tab-tracking" class="admin-tab-content hidden">
+          <form onsubmit="app.saveGlobalSettings(event)" class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 max-w-4xl space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+              <h2 class="text-lg font-bold text-slate-900">Configurações Globais do Blog, SEO & Pixels de Tráfego Pago</h2>
+              <p class="text-sm text-slate-500">Os IDs configurados abaixo são aplicados em todo o blog e embutidos automaticamente no <code>&lt;head&gt;</code> de cada post HTML exportado.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Blog / Corretora</label>
+                <input type="text" id="cfg-blog-title" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Subtítulo / Slogan</label>
+                <input type="text" id="cfg-blog-subtitle" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">URL Base do Domínio (para Canonical & Schema)</label>
+                <input type="text" id="cfg-site-url" placeholder="https://seudominio.com.br" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">WhatsApp para CTA de Diagnóstico (com DDI)</label>
+                <input type="text" id="cfg-whatsapp" placeholder="5511999999999" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+              <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <i data-lucide="radar" class="w-5 h-5 text-amber-600"></i>
+                <span>Identificadores Globais de Anúncios & Analytics</span>
+              </h3>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Google Tag Manager (GTM ID)</label>
+                  <input type="text" id="cfg-gtm-id" placeholder="GTM-XXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Google Analytics 4 / Google Ads ID</label>
+                  <input type="text" id="cfg-ga-id" placeholder="G-XXXXXXXXXX ou AW-XXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Meta Pixel ID (Facebook / Instagram)</label>
+                  <input type="text" id="cfg-meta-pixel" placeholder="123456789012345" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Script Global Adicional (Ex: Tag de Verificação Search Console, Clarity, Chat)</label>
+              <textarea id="cfg-global-head" rows="3" placeholder="<!-- Scripts inseridos no <head> de todas as páginas -->" class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 font-mono text-xs"></textarea>
+            </div>
+
+            <div class="flex items-center gap-3 pt-2">
+              <input type="checkbox" id="cfg-moderate-comments" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500" />
+              <label for="cfg-moderate-comments" class="text-sm font-medium text-slate-700">Exigir aprovação manual antes de exibir novos comentários</label>
+            </div>
+
+            <div class="pt-4">
+              <button type="submit" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition flex items-center gap-2">
+                <i data-lucide="check-circle" class="w-4 h-4 text-amber-400"></i>
+                <span>Salvar Configurações Globais</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ABA 4: MODERAÇÃO DE COMENTÁRIOS -->
+        <div id="admin-tab-comments" class="admin-tab-content hidden">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <h2 class="text-lg font-bold text-slate-900 mb-1">Gerenciamento de Comentários dos Leitores</h2>
+            <p class="text-sm text-slate-500 mb-6">Aprove, responda ou remova comentários feitos nos artigos do blog.</p>
+            <div id="admin-comments-list" class="space-y-4">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 5: BACKUP & PUBLICAÇÃO ESTÁTICA (GITHUB PAGES) -->
+        <div id="admin-tab-backup" class="admin-tab-content hidden">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+              <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="hard-drive-download" class="w-5 h-5 text-amber-600"></i>
+                <span>Backup Completo do Blog (JSON)</span>
+              </h3>
+              <p class="text-sm text-slate-600">Como este CMS funciona 100% no navegador sem custos de servidor, exporte periodicamente o backup JSON para transferir seus posts e configurações entre computadores.</p>
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button onclick="app.exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold flex items-center gap-2">
+                  <i data-lucide="download" class="w-4 h-4 text-amber-400"></i>
+                  <span>Exportar Backup JSON</span>
+                </button>
+                <label class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer flex items-center gap-2">
+                  <i data-lucide="upload" class="w-4 h-4 text-slate-600"></i>
+                  <span>Restaurar JSON</span>
+                  <input type="file" accept=".json" onchange="app.importBackupJSON(event)" class="hidden" />
+                </label>
+              </div>
+              <div class="pt-4 border-t border-slate-100">
+                <button onclick="app.resetDemoData()" class="text-xs font-semibold text-red-600 hover:text-red-800 underline">Restaurar os 4 artigos originais de demonstração</button>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-sm border border-slate-800 space-y-4">
+              <h3 class="text-lg font-bold text-amber-400 flex items-center gap-2">
+                <i data-lucide="globe" class="w-5 h-5"></i>
+                <span>Como Publicar Grátis (GitHub Pages / Netlify)</span>
+              </h3>
+              <ol class="text-sm text-slate-300 space-y-2 list-decimal pl-5">
+                <li>Crie seus artigos no editor e configure as tags do <strong>Google Ads / Meta Pixel</strong>.</li>
+                <li>Clique em <strong>"Baixar HTML"</strong> em cada artigo (ex: <code>auditoria-apolices-empresariais.html</code>).</li>
+                <li>Exporte também a <strong>Página Inicial (Index)</strong> clicando no botão abaixo.</li>
+                <li>Suba os arquivos <code>.html</code> em um repositório gratuito no <strong>GitHub Pages</strong>, <strong>Cloudflare Pages</strong> ou <strong>Netlify Drop</strong>. Cada post já terá SEO, Schema JSON-LD, recomendações cruzadas e pixels prontos!</li>
+              </ol>
+              <div class="pt-2">
+                <button onclick="app.exportIndexHTML()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition flex items-center gap-2">
+                  <i data-lucide="layout" class="w-4 h-4"></i>
+                  <span>Exportar Página Inicial (index.html)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL DE PRÉ-VISUALIZAÇÃO DO CÓDIGO HTML EXPORTADO -->
+  <div id="html-preview-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base flex items-center gap-2">
+            <i data-lucide="file-code-2" class="w-5 h-5 text-amber-400"></i>
+            <span id="modal-html-filename">artigo.html</span>
+          </h3>
+          <p class="text-xs text-slate-400">Código HTML5 completo com SEO, Schema.org, Pixels e "Quem viu este também viu"</p>
+        </div>
+        <button onclick="app.closeHtmlModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 bg-slate-950 flex-grow overflow-auto">
+        <textarea id="modal-html-code" readonly class="w-full h-96 bg-transparent text-emerald-400 font-mono text-xs focus:outline-none resize-none"></textarea>
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs text-slate-500">Pronto para hospedar sem banco de dados.</span>
+        <div class="flex items-center gap-2">
+          <button onclick="app.copyModalHtml()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copiar Código</span>
+          </button>
+          <button id="modal-download-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Fazer Download (.html)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rodapé -->
+  <footer class="bg-slate-950 text-slate-400 border-t border-slate-900 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-white" id="footer-blog-title">Gestão de Seguros 360</span>
+        <span>•</span>
+        <span>Plataforma de Inteligência em Riscos & CMS Estático</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="app.switchMode('reader'); app.navigate('home')" class="hover:text-white transition">Artigos</button>
+        <button onclick="app.switchMode('admin')" class="hover:text-amber-400 transition">Painel Administrativo</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LÓGICA COMPLETA DA APLICAÇÃO -->
+  <script>
+    const STORAGE_KEY_POSTS = 'gs360_posts_v1';
+    const STORAGE_KEY_COMMENTS = 'gs360_comments_v1';
+    const STORAGE_KEY_SETTINGS = 'gs360_settings_v1';
+
+    const CATEGORIES = [
+      'Todos',
+      'Riscos Empresariais',
+      'RC Profissional & D&O',
+      'Frota & Logística',
+      'Benefícios & Vida',
+      'Sinistros & Compliance'
+    ];
+
+    // Configurações Globais Iniciais
+    const DEFAULT_SETTINGS = {
+      blogTitle: 'Gestão de Seguros 360',
+      blogSubtitle: 'Inteligência em Riscos & Apólices',
+      siteUrl: 'https://gestaodeseguros360.com.br',
+      whatsapp: '5511999999999',
+      gtmId: 'GTM-K9SEG360',
+      gaId: 'G-SEG360BR01',
+      metaPixelId: '987654321012345',
+      globalHeadScripts: '',
+      moderateComments: false
+    };
+
+    // 4 Artigos Técnicos Pré-carregados
+    const DEFAULT_POSTS = [
+      {
+        id: 'post-1',
+        title: 'Auditoria de Apólices Empresariais: 5 Falhas Ocultas que Invalidam a Indenização no Sinistro',
+        slug: 'auditoria-apolices-empresariais-falhas-sinistro',
+        category: 'Riscos Empresariais',
+        date: '2026-12-08',
+        image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+        excerpt: 'Descubra como divergências no Valor em Risco Declarado (VRD), cláusulas de rateio e sistemas preventivos inoperantes podem reduzir em até 60% a indenização da sua empresa.',
+        tags: ['auditoria de apólices', 'rateio', 'sinistro empresarial', 'gerenciamento de riscos', 'VRD'],
+        seoKeyword: 'auditoria de apólices empresariais',
+        metaTitle: 'Auditoria de Apólices Empresariais: 5 Falhas que Invalidam o Sinistro',
+        metaDescription: 'Evite o rateio e a negativa de cobertura. Conheça as 5 falhas técnicas mais comuns em apólices patrimoniais e como blindar o patrimônio da sua empresa.',
+        gadsEvent: "gtag('event', 'conversion', {'send_to': 'AW-109876543/AuditoriaApolice'});",
+        metaEvent: "fbq('trackCustom', 'LeuArtigoAuditoriaApolices', {segmento: 'Empresarial'});",
+        customScripts: '',
+        content: `
+          <p>Contratar um seguro patrimonial empresarial não significa, automaticamente, que a operação financeira da companhia está protegida. Na prática da regulação de sinistros de grande porte, mais de <strong>40% das indenizações sofrem glosas parciais ou aplicação de cláusula de rateio</strong> por falhas técnicas ocorridas no momento da subscrição.</p>
+          
+          <h2>1. Subavaliação do Valor em Risco Declarado (VRD)</h2>
+          <p>O erro mais recorrente em renovações automáticas é replicar a importância segurada do ano anterior aplicando apenas a inflação oficial, ignorando novas máquinas importadas, reformas estruturais ou aumento de estoque sazonal.</p>
+          <div class="risk-callout"><strong>Ponto Crítico na Apólice:</strong> Se o Valor em Risco Apurado no dia do sinistro for superior ao Valor em Risco Declarado, a seguradora aplicará o <em>rateio proporcional</em>, fazendo com que a empresa arque com grande parte do prejuízo mesmo em sinistros parciais.</div>
+
+          <h2>2. Divergência de CNAE e Agravamento Involuntário de Risco</h2>
+          <p>Quando uma distribuidora passa a realizar pequenas montagens industriais ou armazena produtos inflamáveis sem averbação na apólice, configura-se agravamento de risco. A auditoria técnica valida se todas as atividades reais constam no questionário de avaliação de risco (QAR).</p>
+
+          <h2>3. Sistemas Preventivos Declarados vs. Laudo do Corpo de Bombeiros (AVCB)</h2>
+          <ul>
+            <li><strong>Hidrantes e Sprinklers:</strong> Declarar existência de rede de hidrantes pressurizados para obter desconto tarifário exige manutenção comprovada em livro de inspeção.</li>
+            <li><strong>AVCB Vencido:</strong> Embora não gere negativa automática por si só, a falta de manutenção nos equipamentos exigidos pelo projeto técnico pode fundamentar perda de direito se contribuir para a propagação do fogo.</li>
+          </ul>
+
+          <h2>4. Cobertura de Lucros Cessantes Desalinhada ao Ciclo Operacional</h2>
+          <p>Muitas indústrias contratam período indenitário de apenas 3 meses para Lucros Cessantes, quando a reposição de uma linha de produção importada leva de 9 a 14 meses. A auditoria de apólices dimensiona o <em>Maximum Foreseeable Loss (MFL)</em> real da operação.</p>
+
+          <blockquote>"O melhor momento para regular um sinistro é antes que ele aconteça, através de uma revisão minuciosa das condições particulares da apólice."</blockquote>
+
+          <h3>Checklist Imediato para Gestores</h3>
+          <p>Solicite à sua consultoria de seguros o confronto entre o balanço patrimonial (ativo imobilizado + estoques) e as verbas discriminadas na apólice vigente.</p>
+        `
+      },
+      {
+        id: 'post-2',
+        title: 'RC Profissional (E&O) vs. D&O: Como Proteger o Patrimônio dos Sócios e da Operação',
+        slug: 'rc-profissional-eo-vs-do-protecao-socios',
+        category: 'RC Profissional & D&O',
+        date: '2026-12-05',
+        image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=80',
+        excerpt: 'Entenda as diferenças estruturais entre o Seguro de Responsabilidade Civil Profissional (E&O) e o D&O (Directors & Officers) e saiba quando combinar ambas as apólices.',
+        tags: ['D&O', 'RC Profissional', 'E&O', 'blindagem patrimonial', 'governança'],
+        seoKeyword: 'RC Profissional vs D&O',
+        metaTitle: 'RC Profissional (E&O) vs. D&O: Guia Completo de Proteção Executiva',
+        metaDescription: 'Saiba a diferença entre E&O e D&O na gestão de riscos corporativos. Proteja o CPF dos administradores e o caixa da empresa contra reclamações de terceiros.',
+        gadsEvent: "gtag('event', 'conversion', {'send_to': 'AW-109876543/LeadRC_DO'});",
+        metaEvent: "fbq('trackCustom', 'LeuArtigoDO_EO', {nivel: 'Executivo'});",
+        customScripts: '',
+        content: `
+          <p>Em um ambiente regulatório cada vez mais rigoroso — marcado pela LGPD, fiscalizações tributárias, trabalhistas e demandas de clientes corporativos — confundir o escopo do <strong>Seguro de RC Profissional (E&O)</strong> com o <strong>Seguro D&O (Directors & Officers)</strong> pode deixar lacunas graves de cobertura.</p>
+
+          <h2>O que protege o RC Profissional (Errors & Omissions)?</h2>
+          <p>O seguro E&O tem foco na <strong>atividade-fim da empresa</strong>. Ele ampara a pessoa jurídica (e seus colaboradores no exercício técnico) quando uma falha na prestação de serviço causa prejuízo financeiro a um cliente ou terceiro.</p>
+          <ul>
+            <li>Erros de projeto em escritórios de engenharia e arquitetura;</li>
+            <li>Falhas de implantação de software ou indisponibilidade crítica em empresas de TI;</li>
+            <li>Perda de prazos processuais ou pareceres equivocados em consultorias e escritórios jurídicos/contábeis.</li>
+          </ul>
+
+          <h2>O que protege o Seguro D&O (Directors & Officers)?</h2>
+          <p>Já o D&O protege o <strong>patrimônio pessoal (CPF) dos administradores, diretores e conselheiros</strong> por atos de gestão tomados no exercício de seus cargos.</p>
+          <div class="risk-callout"><strong>Atenção à Desconsideração da Personalidade Jurídica:</strong> No Brasil, bloqueios via Sisbajud em contas pessoais de sócios por passivos trabalhistas, fiscais ou ambientais são frequentes. O D&O custeia honorários advocatícios de defesa desde a primeira notificação e garante indenizações/acordos.</div>
+
+          <h2>Por que empresas maduras combinam E&O e D&O?</h2>
+          <p>Enquanto o E&O responde pela falha operacional da empresa perante o cliente, o D&O responde pela decisão gerencial do executivo perante acionistas, órgãos reguladores (CVM, Bacen, ANPD) e credores.</p>
+
+          <h3>Cláusulas Indispensáveis na Contratação</h3>
+          <p>Verifique sempre a <strong>Data Retroativa de Cobertura</strong> (essencial em apólices à base de reclamações — <em>Claims Made</em>) e o prazo complementar/suplementar para reclamações futuras.</p>
+        `
+      },
+      {
+        id: 'post-3',
+        title: 'Gestão de Riscos em Frotas Comerciais: Como Reduzir a Sinistralidade e o Custo de Renovação',
+        slug: 'gestao-riscos-frotas-comerciais-sinistralidade',
+        category: 'Frota & Logística',
+        date: '2026-12-01',
+        image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80',
+        excerpt: 'Estratégias comprovadas de telemetria, perfil de condutores, PGR e franquia agregada para derrubar o índice de sinistralidade (Loss Ratio) de frotas leves e pesadas.',
+        tags: ['seguro de frota', 'sinistralidade', 'telemetria', 'PGR', 'logística'],
+        seoKeyword: 'gestão de riscos em frotas',
+        metaTitle: 'Gestão de Riscos em Frotas: Reduza Sinistralidade e Custo do Seguro',
+        metaDescription: 'Aprenda como gerenciar o Loss Ratio da sua frota comercial usando telemetria, PGR e franquias inteligentes para negociar taxas menores na renovação.',
+        gadsEvent: "gtag('event', 'conversion', {'send_to': 'AW-109876543/GestaoFrotas'});",
+        metaEvent: "fbq('trackCustom', 'LeuArtigoFrotas', {frota: 'Comercial'});",
+        customScripts: '',
+        content: `
+          <p>Quando o índice de sinistralidade (<em>Loss Ratio</em> — relação entre sinistros pagos/provisionados e prêmio líquido) ultrapassa o patamar de <strong>65% a 70%</strong>, a renovação da apólice de frota deixa de ser uma cotação competitiva e passa a sofrer agravos tarifários severos.</p>
+
+          <h2>1. Diagnóstico de Frequência vs. Severidade</h2>
+          <p>O primeiro passo na gestão técnica de frotas é separar os sinistros em dois grupos:</p>
+          <ul>
+            <li><strong>Alta Frequência / Baixa Severidade:</strong> Pequenas colisões de manobra, retrovisores e para-choques. Aqui, elevar a franquia ou adotar autogestão de pequenos reparos reduz drasticamente o histórico de acionamentos na seguradora.</li>
+            <li><strong>Baixa Frequência / Alta Severidade:</strong> Tombamentos, roubo de carga/veículo e danos corporais a terceiros (RCF-V). Estes exigem limites elevados de RCF-V (mínimo de R$ 500 mil a R$ 1 milhão) e gerenciamento de risco ativo.</li>
+          </ul>
+
+          <h2>2. Telemetria e Videomonitoramento como Alavanca Tarifária</h2>
+          <p>Seguradoras concedem descontos técnicos expressivos quando a empresa comprova controle de velocidade em pista molhada, frenagens bruscas e sensor de fadiga. Mais importante: os dados reduzem os acidentes reais em até 35% nos primeiros 6 meses.</p>
+
+          <div class="risk-callout"><strong>Integração Frota + Transporte (RCTR-C / RC-DC):</strong> Nunca gerencie o seguro do caminhão separado do seguro da carga. Divergências no Plano de Gerenciamento de Riscos (PGR) — como consulta de motorista e escolta — podem invalidar ambas as apólices.</div>
+
+          <h2>3. Política de Condutores e Comitê de Sinistros</h2>
+          <p>Implementar um comitê mensal de análise de acidentes (investigação de causa raiz, não apenas punição) demonstra maturidade de governança no <em>submission</em> de renovação apresentado aos subscritores.</p>
+        `
+      },
+      {
+        id: 'post-4',
+        title: 'Seguro Garantia Contratual: Alternativa Estratégica à Caução e Fiança Bancária em Licitações',
+        slug: 'seguro-garantia-contratual-licitacoes-fianca',
+        category: 'Riscos Empresariais',
+        date: '2026-11-25',
+        image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80',
+        excerpt: 'Compare o custo financeiro e o impacto no limite de crédito bancário entre o Seguro Garantia (Nova Lei de Licitações 14.133/21) e a Carta Fiança tradicional.',
+        tags: ['seguro garantia', 'licitações', 'lei 14133', 'fiança bancária', 'fluxo de caixa'],
+        seoKeyword: 'seguro garantia contratual',
+        metaTitle: 'Seguro Garantia Contratual vs. Fiança Bancária: Análise Financeira',
+        metaDescription: 'Preservação de caixa e linhas de crédito: veja por que o Seguro Garantia substitui com vantagem a fiança bancária em contratos públicos e privados.',
+        gadsEvent: "gtag('event', 'conversion', {'send_to': 'AW-109876543/SeguroGarantia'});",
+        metaEvent: "fbq('trackCustom', 'LeuArtigoGarantia', {produto: 'PerformanceBond'});",
+        customScripts: '',
+        content: `
+          <p>Empresas que participam de concorrências públicas (regidas pela <strong>Lei 14.133/2021</strong>) ou contratos privados de engenharia, fornecimento e prestação de serviços frequentemente imobilizam capital de giro precioso em cauções em dinheiro ou comprometem suas linhas de crédito com cartas de fiança bancária.</p>
+
+          <h2>Comparativo Financeiro: Seguro Garantia vs. Fiança Bancária</h2>
+          <ul>
+            <li><strong>Consumo de Limite Bancário:</strong> A carta fiança consome 100% do limite de crédito da empresa no banco, encarecendo empréstimos futuros. O Seguro Garantia utiliza capacidade das seguradoras e resseguradoras, deixando o limite bancário livre.</li>
+            <li><strong>Custo Anual:</strong> Enquanto a fiança bancária custa entre 2,5% e 6% ao ano (além de reciprocidades), o Seguro Garantia opera, em média, entre 0,4% e 1,8% ao ano conforme o <em>rating</em> de crédito do tomador.</li>
+            <li><strong>Agilidade de Emissão:</strong> Com o cadastro (CCG) previamente aprovado, apólices de <em>Bid Bond</em> (Garantia de Proposta) e <em>Performance Bond</em> (Execução) são emitidas digitalmente em poucas horas.</li>
+          </ul>
+
+          <div class="risk-callout"><strong>Cláusula de Retomada (Step-In):</strong> Na Lei 14.133/21, para obras e serviços de engenharia de grande vulto, a administração pública pode exigir garantia de até 30% com cláusula de retomada pela seguradora em caso de inadimplemento.</div>
+
+          <h2>Como Estruturar o Limite de Crédito nas Seguradoras</h2>
+          <p>Não espere o edital ser publicado para aprovar cadastro. O ideal é manter linhas pré-aprovadas em pelo menos 3 seguradoras líderes com base nos balanços auditados e balancetes trimestrais.</p>
+        `
+      }
+    ];
+
+    // Comentários Iniciais
+    const DEFAULT_COMMENTS = [
+      {
+        id: 'comm-1',
+        postId: 'post-1',
+        author: 'Ricardo Almeida — Diretor Administrativo',
+        company: 'Metalúrgica Vale do Aço',
+        text: 'Excelente alerta sobre o VRD. Na nossa última auditoria descobrimos que uma prensa CNC importada há 8 meses não havia sido incluída no endosso de aumento de verba.',
+        date: '2026-12-09 10:15',
+        approved: true
+      },
+      {
+        id: 'comm-2',
+        postId: 'post-2',
+        author: 'Dra. Fernanda Costa — Sócia',
+        company: 'Costa & Associados Advocacia',
+        text: 'A distinção entre E&O e D&O é fundamental. Muitos clientes acham que o RC Profissional cobre bloqueio judicial de bens dos sócios, o que só é amparado pelo D&O.',
+        date: '2026-12-06 16:40',
+        approved: true
+      }
+    ];
+
+    // Controlador Principal da Aplicação
+    const app = {
+      posts: [],
+      comments: [],
+      settings: {},
+      currentMode: 'reader', // 'reader' | 'admin'
+      currentCategory: 'Todos',
+      searchQuery: '',
+      currentPostId: null,
+
+      init() {
+        this.loadData();
+        this.applyGlobalBranding();
+        this.injectRuntimeGlobalPixels();
+        this.renderCategories();
+        this.renderFeed();
+        this.updatePendingBadge();
+        this.loadSettingsIntoForm();
+        this.runSeoAnalysis();
+        lucide.createIcons();
+      },
+
+      loadData() {
+        try {
+          const savedPosts = localStorage.getItem(STORAGE_KEY_POSTS);
+          const savedComments = localStorage.getItem(STORAGE_KEY_COMMENTS);
+          const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+
+          this.posts = savedPosts ? JSON.parse(savedPosts) : [...DEFAULT_POSTS];
+          this.comments = savedComments ? JSON.parse(savedComments) : [...DEFAULT_COMMENTS];
+          this.settings = savedSettings ? { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) } : { ...DEFAULT_SETTINGS };
+        } catch (e) {
+          console.error('Erro ao carregar dados:', e);
+          this.posts = [...DEFAULT_POSTS];
+          this.comments = [...DEFAULT_COMMENTS];
+          this.settings = { ...DEFAULT_SETTINGS };
+        }
+      },
+
+      saveData() {
+        localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(this.posts));
+        localStorage.setItem(STORAGE_KEY_COMMENTS, JSON.stringify(this.comments));
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(this.settings));
+        this.updatePendingBadge();
+      },
+
+      applyGlobalBranding() {
+        document.getElementById('header-blog-title').textContent = this.settings.blogTitle;
+        document.getElementById('header-blog-subtitle').textContent = this.settings.blogSubtitle;
+        document.getElementById('footer-blog-title').textContent = this.settings.blogTitle;
+      },
+
+      // Simula/Injeta Tags Globais em tempo de execução
+      injectRuntimeGlobalPixels() {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function() { window.dataLayer.push(arguments); };
+        window.fbq = window.fbq || function() { console.log('[Meta Pixel Event]', arguments); };
+        if (this.settings.gaId) {
+          window.gtag('config', this.settings.gaId);
+        }
+        if (this.settings.metaPixelId) {
+          window.fbq('init', this.settings.metaPixelId);
+          window.fbq('track', 'PageView');
+        }
+      },
+
+      // Dispara evento específico do post ao abrir o artigo
+      triggerPostPixels(post) {
+        try {
+          if (post.gadsEvent && post.gadsEvent.trim()) {
+            console.log(`[Google Ads / GA4 Post: ${post.slug}]`, post.gadsEvent);
+            new Function(post.gadsEvent)();
+          }
+          if (post.metaEvent && post.metaEvent.trim()) {
+            console.log(`[Meta Pixel Post: ${post.slug}]`, post.metaEvent);
+            new Function(post.metaEvent)();
+          }
+        } catch (err) {
+          console.warn('Aviso na execução de tag de conversão:', err.message);
+        }
+      },
+
+      trackConversionEvent(eventName) {
+        if (window.gtag) window.gtag('event', eventName, { post_id: this.currentPostId });
+        if (window.fbq) window.fbq('track', 'Lead', { content_name: eventName });
+        this.showToast(`Evento de conversão "${eventName}" disparado para Google Ads & Meta Pixel!`);
+      },
+
+      // Alternância entre Modo Leitor e Painel CMS
+      switchMode(mode) {
+        this.currentMode = mode;
+        const viewReader = document.getElementById('view-reader');
+        const viewAdmin = document.getElementById('view-admin');
+        const readerNav = document.getElementById('reader-nav');
+        const btnReader = document.getElementById('btn-mode-reader');
+        const btnAdmin = document.getElementById('btn-mode-admin');
+
+        if (mode === 'reader') {
+          viewReader.classList.remove('hidden');
+          viewAdmin.classList.add('hidden');
+          readerNav.classList.remove('hidden');
+          btnReader.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-amber-500 text-slate-950 shadow';
+          btnAdmin.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700';
+          this.renderFeed();
+        } else {
+          viewReader.classList.add('hidden');
+          viewAdmin.classList.remove('hidden');
+          readerNav.classList.add('hidden');
+          btnAdmin.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-amber-500 text-slate-950 shadow';
+          btnReader.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700';
+          this.renderAdminPostsTable();
+          this.renderAdminComments();
+        }
+        lucide.createIcons();
+      },
+
+      navigate(route, postId = null) {
+        const feedSec = document.getElementById('reader-feed-section');
+        const articleSec = document.getElementById('reader-article-section');
+
+        if (route === 'home') {
+          this.currentPostId = null;
+          feedSec.classList.remove('hidden');
+          articleSec.classList.add('hidden');
+          this.renderFeed();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (route === 'article' && postId) {
+          this.currentPostId = postId;
+          feedSec.classList.add('hidden');
+          articleSec.classList.remove('hidden');
+          this.renderArticleView(postId);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      },
+
+      renderCategories() {
+        const container = document.getElementById('category-pills');
+        container.innerHTML = CATEGORIES.map(cat => {
+          const active = this.currentCategory === cat;
+          return `
+            <button onclick="app.selectCategory('${cat}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+              active
+                ? 'bg-amber-500 text-slate-950 shadow-sm'
+                : 'text-slate-300 hover:text-white hover:bg-slate-800'
+            }">
+              ${cat}
+            </button>
+          `;
+        }).join('');
+      },
+
+      selectCategory(cat) {
+        this.currentCategory = cat;
+        this.renderCategories();
+        if (this.currentPostId) {
+          this.navigate('home');
+        } else {
+          this.renderFeed();
+        }
+      },
+
+      handleSearch(val) {
+        this.searchQuery = val.toLowerCase().trim();
+        document.getElementById('desktop-search').value = val;
+        document.getElementById('mobile-search').value = val;
+        if (this.currentPostId) {
+          this.navigate('home');
+        } else {
+          this.renderFeed();
+        }
+      },
+
+      calculateReadTime(htmlContent) {
+        const text = htmlContent.replace(/<[^>]*>/g, ' ');
+        const words = text.trim().split(/\s+/).length;
+        return Math.max(2, Math.ceil(words / 180));
+      },
+
+      formatDate(dateStr) {
+        if (!dateStr) return 'Recente';
+        const parts = dateStr.split('-');
+        if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        return dateStr;
+      },
+
+      renderFeed() {
+        const grid = document.getElementById('posts-grid');
+        let filtered = this.posts;
+
+        if (this.currentCategory !== 'Todos') {
+          filtered = filtered.filter(p => p.category === this.currentCategory);
+        }
+
+        if (this.searchQuery) {
+          filtered = filtered.filter(p =>
+            p.title.toLowerCase().includes(this.searchQuery) ||
+            p.excerpt.toLowerCase().includes(this.searchQuery) ||
+            p.tags.some(t => t.toLowerCase().includes(this.searchQuery))
+          );
+        }
+
+        document.getElementById('feed-heading').textContent =
+          this.currentCategory === 'Todos' ? 'Publicações Técnicas Recentes' : `Categoria: ${this.currentCategory}`;
+        document.getElementById('articles-count-badge').textContent =
+          `${filtered.length} ${filtered.length === 1 ? 'artigo' : 'artigos'}`;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-white rounded-2xl p-12 text-center border border-slate-200">
+              <i data-lucide="file-search" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+              <h3 class="text-lg font-bold text-slate-800">Nenhum artigo encontrado</h3>
+              <p class="text-sm text-slate-500 mt-1">Tente limpar os filtros de busca ou selecione outra categoria de seguros.</p>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        grid.innerHTML = filtered.map(post => {
+          const readTime = this.calculateReadTime(post.content);
+          const approvedCommentsCount = this.comments.filter(c => c.postId === post.id && c.approved).length;
+          return `
+            <article class="bg-white rounded-2xl shadow-sm hover:shadow-md transition border border-slate-200 overflow-hidden flex flex-col group">
+              <div class="relative h-52 bg-slate-900 overflow-hidden cursor-pointer" onclick="app.navigate('article', '${post.id}')">
+                <img src="${post.image || 'https://placehold.co/800x450/0f172a/fbbf24?text=Gestao+de+Seguros'}" alt="${post.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/800x450/0f172a/fbbf24?text=Gestao+de+Seguros'" />
+                <div class="absolute top-3 left-3">
+                  <span class="px-3 py-1 rounded-lg bg-slate-900/90 text-amber-400 text-xs font-bold backdrop-blur-sm border border-slate-700/60">${post.category}</span>
+                </div>
+              </div>
+              <div class="p-6 flex-grow flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-3 text-xs text-slate-500 mb-2.5">
+                    <span>${this.formatDate(post.date)}</span>
+                    <span>•</span>
+                    <span>${readTime} min de leitura</span>
+                    <span>•</span>
+                    <span>${approvedCommentsCount} comentários</span>
+                  </div>
+                  <h3 onclick="app.navigate('article', '${post.id}')" class="text-xl font-bold text-slate-900 group-hover:text-amber-600 transition cursor-pointer mb-2.5 leading-snug">
+                    ${post.title}
+                  </h3>
+                  <p class="text-sm text-slate-600 line-clamp-3 mb-4 leading-relaxed">
+                    ${post.excerpt}
+                  </p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div class="flex flex-wrap gap-1.5">
+                    ${post.tags.slice(0, 2).map(t => `<span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">#${t}</span>`).join('')}
+                  </div>
+                  <button onclick="app.navigate('article', '${post.id}')" class="text-xs font-bold text-slate-900 group-hover:text-amber-600 inline-flex items-center gap-1 shrink-0">
+                    <span>Ler análise</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+        lucide.createIcons();
+      },
+
+      // Algoritmo "Quem viu este artigo também viu" baseado em categoria + interseção de tags
+      getRelatedPosts(currentPost, limit = 3) {
+        return this.posts
+          .filter(p => p.id !== currentPost.id)
+          .map(candidate => {
+            let score = 0;
+            if (candidate.category === currentPost.category) score += 5;
+            const sharedTags = candidate.tags.filter(t =>
+              currentPost.tags.map(x => x.toLowerCase()).includes(t.toLowerCase())
+            );
+            score += sharedTags.length * 3;
+            return { post: candidate, score };
+          })
+          .sort((a, b) => b.score - a.score)
+          .slice(0, limit)
+          .map(item => item.post);
+      },
+
+      renderArticleView(postId) {
+        const post = this.posts.find(p => p.id === postId);
+        if (!post) return;
+
+        // Dispara os pixels/tags específicos deste artigo
+        this.triggerPostPixels(post);
+
+        document.getElementById('view-post-image').src = post.image || 'https://placehold.co/1200x600/0f172a/fbbf24?text=Gestao+de+Seguros';
+        document.getElementById('view-post-category').textContent = post.category;
+        document.getElementById('view-post-readtime').textContent = `${this.calculateReadTime(post.content)} min de leitura`;
+        document.getElementById('view-post-date').textContent = `Publicado em ${this.formatDate(post.date)}`;
+        document.getElementById('view-post-title').textContent = post.title;
+        document.getElementById('view-post-excerpt').textContent = post.excerpt;
+        document.getElementById('view-post-content').innerHTML = post.content;
+        document.getElementById('view-post-slug-display').textContent = `/${post.slug}.html`;
+
+        // Resumo de rastreamento ativo
+        const trackingParts = [];
+        if (this.settings.gtmId) trackingParts.push(`GTM (${this.settings.gtmId})`);
+        if (this.settings.metaPixelId) trackingParts.push(`Meta Pixel (${this.settings.metaPixelId})`);
+        if (post.gadsEvent) trackingParts.push('Evento Google Ads');
+        if (post.metaEvent) trackingParts.push('Evento Meta Custom');
+        document.getElementById('view-post-tracking-summary').textContent =
+          trackingParts.length ? trackingParts.join(' + ') : 'Nenhum pixel configurado';
+
+        // Tags
+        document.getElementById('view-post-tags').innerHTML = post.tags
+          .map(t => `<span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">#${t}</span>`)
+          .join('');
+
+        // Link WhatsApp CTA
+        const msg = encodeURIComponent(`Olá! Li o artigo "${post.title}" no blog ${this.settings.blogTitle} e gostaria de agendar um diagnóstico de riscos/apólices.`);
+        document.getElementById('cta-whatsapp-link').href = `https://wa.me/${this.settings.whatsapp}?text=${msg}`;
+
+        // Renderizar "Quem viu este também viu"
+        const related = this.getRelatedPosts(post, 3);
+        document.getElementById('related-posts-grid').innerHTML = related.map(rel => `
+          <div onclick="app.navigate('article', '${rel.id}')" class="bg-white rounded-xl border border-slate-200 p-4 hover:shadow-md hover:border-amber-400 transition cursor-pointer flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase text-amber-700 bg-amber-50 px-2 py-0.5 rounded">${rel.category}</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-2 mb-2 line-clamp-2 leading-snug">${rel.title}</h4>
+              <p class="text-xs text-slate-500 line-clamp-2">${rel.excerpt}</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-700">
+              <span>${this.calculateReadTime(rel.content)} min</span>
+              <span class="text-amber-600 flex items-center gap-1">Ler artigo <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span>
+            </div>
+          </div>
+        `).join('');
+
+        // Renderizar Comentários do Post
+        this.renderArticleComments(postId);
+        lucide.createIcons();
+      },
+
+      renderArticleComments(postId) {
+        const list = document.getElementById('comments-list');
+        const modNotice = document.getElementById('moderation-notice');
+        modNotice.textContent = this.settings.moderateComments
+          ? 'Moderação ativada: seu comentário aparecerá após revisão editorial.'
+          : 'Publicação imediata ativada.';
+
+        const postComments = this.comments.filter(c => c.postId === postId && c.approved);
+        document.getElementById('article-comments-count').textContent = postComments.length;
+
+        if (postComments.length === 0) {
+          list.innerHTML = `<p class="text-sm text-slate-500 italic text-center py-4">Seja o primeiro gestor ou especialista a comentar sobre este tema.</p>`;
+          return;
+        }
+
+        list.innerHTML = postComments.map(c => `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <div>
+                <span class="font-bold text-sm text-slate-900">${this.escapeHtml(c.author)}</span>
+                ${c.company ? `<span class="text-xs text-amber-700 font-medium ml-2 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/60">${this.escapeHtml(c.company)}</span>` : ''}
+              </div>
+              <span class="text-xs text-slate-400">${c.date}</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">${this.escapeHtml(c.text)}</p>
+          </div>
+        `).join('');
+      },
+
+      submitComment(e) {
+        e.preventDefault();
+        if (!this.currentPostId) return;
+
+        const author = document.getElementById('comment-author').value.trim();
+        const company = document.getElementById('comment-company').value.trim();
+        const text = document.getElementById('comment-text').value.trim();
+        if (!author || !text) return;
+
+        const now = new Date();
+        const dateFormatted = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        const newComment = {
+          id: 'comm-' + Date.now(),
+          postId: this.currentPostId,
+          author,
+          company,
+          text,
+          date: dateFormatted,
+          approved: !this.settings.moderateComments
+        };
+
+        this.comments.unshift(newComment);
+        this.saveData();
+
+        document.getElementById('comment-form').reset();
+        this.renderArticleComments(this.currentPostId);
+
+        if (this.settings.moderateComments) {
+          this.showToast('Comentário enviado para moderação no painel CMS!');
+        } else {
+          this.showToast('Comentário publicado com sucesso!');
+        }
+      },
+
+      // ==========================================
+      // FUNÇÕES DO PAINEL ADMIN / CMS
+      // ==========================================
+      switchAdminTab(tabName) {
+        document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+          btn.className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 flex items-center gap-2 shrink-0';
+        });
+
+        document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+        document.getElementById(`tab-btn-${tabName}`).className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white flex items-center gap-2 shrink-0';
+
+        if (tabName === 'posts') this.renderAdminPostsTable();
+        if (tabName === 'comments') this.renderAdminComments();
+        lucide.createIcons();
+      },
+
+      renderAdminPostsTable() {
+        const tbody = document.getElementById('admin-posts-table');
+        tbody.innerHTML = this.posts.map(post => {
+          const seoScore = this.computeSeoMetrics(post).score;
+          const seoBadge = seoScore >= 80
+            ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${seoScore}% Ótimo</span>`
+            : seoScore >= 50
+            ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">${seoScore}% Bom</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800">${seoScore}% Melhorar</span>`;
+
+          const hasPixels = Boolean(post.gadsEvent || post.metaEvent || post.customScripts);
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-4 px-5">
+                <div class="font-bold text-slate-900">${post.title}</div>
+                <div class="text-xs font-mono text-slate-400">/${post.slug}.html • ${this.formatDate(post.date)}</div>
+              </td>
+              <td class="py-4 px-4">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${post.category}</span>
+              </td>
+              <td class="py-4 px-4">${seoBadge}</td>
+              <td class="py-4 px-4">
+                ${hasPixels
+                  ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200"><i data-lucide="check" class="w-3 h-3"></i> Pixels Ativos</span>`
+                  : `<span class="text-xs text-slate-400">Apenas Global</span>`}
+              </td>
+              <td class="py-4 px-5 text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  <button onclick="app.switchMode('reader'); app.navigate('article', '${post.id}')" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="Visualizar no Blog">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="app.loadPostIntoEditor('${post.id}')" class="p-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900" title="Editar Post, SEO e Pixels">
+                    <i data-lucide="edit" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="app.exportSinglePostHTML('${post.id}')" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5" title="Gerar arquivo .html estático">
+                    <i data-lucide="file-code" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span>HTML</span>
+                  </button>
+                  <button onclick="app.deletePost('${post.id}')" class="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600" title="Excluir Artigo">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        lucide.createIcons();
+      },
+
+      openNewPostEditor() {
+        document.getElementById('post-editor-form').reset();
+        document.getElementById('edit-post-id').value = '';
+        document.getElementById('editor-form-title').textContent = 'Criar Nova Postagem';
+        this.switchAdminTab('editor');
+        this.runSeoAnalysis();
+      },
+
+      loadPostIntoEditor(postId) {
+        const post = this.posts.find(p => p.id === postId);
+        if (!post) return;
+
+        document.getElementById('edit-post-id').value = post.id;
+        document.getElementById('editor-form-title').textContent = 'Editando Postagem';
+        document.getElementById('edit-title').value = post.title;
+        document.getElementById('edit-slug').value = post.slug;
+        document.getElementById('edit-category').value = post.category;
+        document.getElementById('edit-excerpt').value = post.excerpt;
+        document.getElementById('edit-content').value = post.content;
+        document.getElementById('edit-tags').value = post.tags.join(', ');
+        document.getElementById('edit-image').value = post.image || '';
+        document.getElementById('edit-gads-event').value = post.gadsEvent || '';
+        document.getElementById('edit-meta-event').value = post.metaEvent || '';
+        document.getElementById('edit-custom-scripts').value = post.customScripts || '';
+        document.getElementById('edit-seo-keyword').value = post.seoKeyword || '';
+        document.getElementById('edit-meta-title').value = post.metaTitle || '';
+        document.getElementById('edit-meta-desc').value = post.metaDescription || '';
+
+        this.switchAdminTab('editor');
+        this.runSeoAnalysis();
+      },
+
+      editPostFromReader() {
+        if (!this.currentPostId) return;
+        const id = this.currentPostId;
+        this.switchMode('admin');
+        this.loadPostIntoEditor(id);
+      },
+
+      slugify(text) {
+        return text
+          .toString()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-');
+      },
+
+      onEditorInput() {
+        const title = document.getElementById('edit-title').value;
+        const id = document.getElementById('edit-post-id').value;
+        if (!id) {
+          document.getElementById('edit-slug').value = this.slugify(title);
+          if (!document.getElementById('edit-meta-title').value) {
+            document.getElementById('serp-preview-title').textContent = `${title || 'Título do Artigo'} | ${this.settings.blogTitle}`;
+          }
+        }
+        this.runSeoAnalysis();
+      },
+
+      insertTag(openTag, closeTag) {
+        const textarea = document.getElementById('edit-content');
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const selected = textarea.value.substring(start, end) || 'Texto em destaque';
+        const replacement = openTag + selected + closeTag;
+        textarea.value = textarea.value.substring(0, start) + replacement + textarea.value.substring(end);
+        textarea.focus();
+        this.runSeoAnalysis();
+      },
+
+      // Analisador de SEO estilo Yoast SEO
+      computeSeoMetrics(data) {
+        const checks = [];
+        let points = 0;
+        const kw = (data.seoKeyword || '').toLowerCase().trim();
+        const title = (data.metaTitle || data.title || '').trim();
+        const desc = (data.metaDescription || data.excerpt || '').trim();
+        const contentText = (data.content || '').replace(/<[^>]*>/g, ' ').trim();
+        const wordCount = contentText ? contentText.split(/\s+/).length : 0;
+
+        // 1. Palavra-chave definida
+        if (kw.length >= 3) {
+          points += 20;
+          checks.push({ ok: true, text: `Palavra-chave foco definida: "${kw}"` });
+        } else {
+          checks.push({ ok: false, text: 'Defina uma palavra-chave foco para ranqueamento.' });
+        }
+
+        // 2. Palavra-chave no título
+        if (kw && title.toLowerCase().includes(kw)) {
+          points += 20;
+          checks.push({ ok: true, text: 'Palavra-chave presente no Meta Title / Título.' });
+        } else {
+          checks.push({ ok: false, text: 'Inclua a palavra-chave foco no título do artigo.' });
+        }
+
+        // 3. Tamanho da Meta Description
+        if (desc.length >= 110 && desc.length <= 165) {
+          points += 20;
+          checks.push({ ok: true, text: `Meta Description ideal (${desc.length} caracteres).` });
+        } else {
+          checks.push({ ok: false, text: `Meta Description com ${desc.length} caracteres (ideal: 120 a 160).` });
+        }
+
+        // 4. Profundidade do Conteúdo
+        if (wordCount >= 180) {
+          points += 20;
+          checks.push({ ok: true, text: `Bom volume de conteúdo técnico (${wordCount} palavras).` });
+        } else {
+          checks.push({ ok: false, text: `Artigo curto (${wordCount} palavras). Recomendado: +200 palavras.` });
+        }
+
+        // 5. Estrutura H2 / Subtítulos
+        if ((data.content || '').includes('<h2>')) {
+          points += 20;
+          checks.push({ ok: true, text: 'Uso correto de subtítulos estruturais (<h2>).' });
+        } else {
+          checks.push({ ok: false, text: 'Adicione subtítulos <h2> para escaneabilidade e SEO.' });
+        }
+
+        return { score: points, checks };
+      },
+
+      runSeoAnalysis() {
+        const title = document.getElementById('edit-title').value;
+        const slug = document.getElementById('edit-slug').value || 'artigo';
+        const excerpt = document.getElementById('edit-excerpt').value;
+        const content = document.getElementById('edit-content').value;
+        const seoKeyword = document.getElementById('edit-seo-keyword').value;
+        const metaTitle = document.getElementById('edit-meta-title').value;
+        const metaDesc = document.getElementById('edit-meta-desc').value;
+
+        // Contadores
+        const effectiveMetaTitle = metaTitle || title;
+        const effectiveMetaDesc = metaDesc || excerpt;
+        document.getElementById('meta-title-counter').textContent = `${effectiveMetaTitle.length}/60`;
+        document.getElementById('meta-desc-counter').textContent = `${effectiveMetaDesc.length}/160`;
+
+        // SERP Preview
+        document.getElementById('serp-preview-title').textContent = `${effectiveMetaTitle || 'Título do Artigo'} | ${this.settings.blogTitle}`;
+        document.getElementById('serp-preview-url').textContent = `${this.settings.siteUrl}/${slug}.html`;
+        document.getElementById('serp-preview-desc').textContent = effectiveMetaDesc || 'A descrição do artigo aparecerá aqui nos resultados de busca.';
+
+        const analysis = this.computeSeoMetrics({
+          title, excerpt, content, seoKeyword, metaTitle, metaDescription: metaDesc
+        });
+
+        const badge = document.getElementById('seo-score-badge');
+        badge.textContent = `Score: ${analysis.score}/100`;
+        badge.className = analysis.score >= 80
+          ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'
+          : analysis.score >= 50
+          ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800'
+          : 'px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800';
+
+        document.getElementById('seo-checklist').innerHTML = analysis.checks.map(c => `
+          <li class="flex items-start gap-2 ${c.ok ? 'text-emerald-700' : 'text-slate-600'}">
+            <span class="mt-0.5 font-bold">${c.ok ? '●' : '○'}</span>
+            <span>${c.text}</span>
+          </li>
+        `).join('');
+      },
+
+      savePost(e) {
+        if (e) e.preventDefault();
+        const existingId = document.getElementById('edit-post-id').value;
+        const title = document.getElementById('edit-title').value.trim();
+        const slugInput = document.getElementById('edit-slug').value.trim();
+        const slug = this.slugify(slugInput || title);
+        const category = document.getElementById('edit-category').value;
+        const excerpt = document.getElementById('edit-excerpt').value.trim();
+        const content = document.getElementById('edit-content').value.trim();
+        const tags = document.getElementById('edit-tags').value
+          .split(',')
+          .map(t => t.trim())
+          .filter(Boolean);
+        const image = document.getElementById('edit-image').value.trim() ||
+          'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80';
+
+        const postObj = {
+          id: existingId || 'post-' + Date.now(),
+          title,
+          slug,
+          category,
+          date: existingId
+            ? (this.posts.find(p => p.id === existingId)?.date || new Date().toISOString().slice(0, 10))
+            : new Date().toISOString().slice(0, 10),
+          image,
+          excerpt,
+          content,
+          tags: tags.length ? tags : ['gestão de seguros', category.toLowerCase()],
+          seoKeyword: document.getElementById('edit-seo-keyword').value.trim(),
+          metaTitle: document.getElementById('edit-meta-title').value.trim() || title,
+          metaDescription: document.getElementById('edit-meta-desc').value.trim() || excerpt,
+          gadsEvent: document.getElementById('edit-gads-event').value.trim(),
+          metaEvent: document.getElementById('edit-meta-event').value.trim(),
+          customScripts: document.getElementById('edit-custom-scripts').value.trim()
+        };
+
+        if (existingId) {
+          const idx = this.posts.findIndex(p => p.id === existingId);
+          if (idx !== -1) this.posts[idx] = postObj;
+          this.showToast('Artigo atualizado com sucesso!');
+        } else {
+          this.posts.unshift(postObj);
+          document.getElementById('edit-post-id').value = postObj.id;
+          this.showToast('Novo artigo publicado no blog!');
+        }
+
+        this.saveData();
+        this.renderAdminPostsTable();
+        return postObj;
+      },
+
+      saveAndExportCurrentEditor() {
+        const form = document.getElementById('post-editor-form');
+        if (!form.reportValidity()) return;
+        const saved = this.savePost(null);
+        if (saved) {
+          this.exportSinglePostHTML(saved.id);
+        }
+      },
+
+      deletePost(postId) {
+        if (this.posts.length <= 1) {
+          this.showToast('Mantenha pelo menos 1 artigo ativo no blog.');
+          return;
+        }
+        this.posts = this.posts.filter(p => p.id !== postId);
+        this.saveData();
+        this.renderAdminPostsTable();
+        this.showToast('Artigo removido.');
+      },
+
+      // ==========================================
+      // CONFIGURAÇÕES GLOBAIS & COMENTÁRIOS ADMIN
+      // ==========================================
+      loadSettingsIntoForm() {
+        document.getElementById('cfg-blog-title').value = this.settings.blogTitle;
+        document.getElementById('cfg-blog-subtitle').value = this.settings.blogSubtitle;
+        document.getElementById('cfg-site-url').value = this.settings.siteUrl;
+        document.getElementById('cfg-whatsapp').value = this.settings.whatsapp;
+        document.getElementById('cfg-gtm-id').value = this.settings.gtmId;
+        document.getElementById('cfg-ga-id').value = this.settings.gaId;
+        document.getElementById('cfg-meta-pixel').value = this.settings.metaPixelId;
+        document.getElementById('cfg-global-head').value = this.settings.globalHeadScripts;
+        document.getElementById('cfg-moderate-comments').checked = this.settings.moderateComments;
+      },
+
+      saveGlobalSettings(e) {
+        e.preventDefault();
+        this.settings = {
+          blogTitle: document.getElementById('cfg-blog-title').value.trim() || 'Gestão de Seguros 360',
+          blogSubtitle: document.getElementById('cfg-blog-subtitle').value.trim(),
+          siteUrl: document.getElementById('cfg-site-url').value.trim().replace(/\/$/, ''),
+          whatsapp: document.getElementById('cfg-whatsapp').value.trim().replace(/\D/g, ''),
+          gtmId: document.getElementById('cfg-gtm-id').value.trim(),
+          gaId: document.getElementById('cfg-ga-id').value.trim(),
+          metaPixelId: document.getElementById('cfg-meta-pixel').value.trim(),
+          globalHeadScripts: document.getElementById('cfg-global-head').value.trim(),
+          moderateComments: document.getElementById('cfg-moderate-comments').checked
+        };
+        this.saveData();
+        this.applyGlobalBranding();
+        this.injectRuntimeGlobalPixels();
+        this.showToast('Tags globais, SEO e configurações salvas!');
+      },
+
+      updatePendingBadge() {
+        const pending = this.comments.filter(c => !c.approved).length;
+        const badge = document.getElementById('pending-comments-badge');
+        if (pending > 0) {
+          badge.textContent = pending;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      },
+
+      renderAdminComments() {
+        const container = document.getElementById('admin-comments-list');
+        if (this.comments.length === 0) {
+          container.innerHTML = '<p class="text-sm text-slate-500">Nenhum comentário registrado ainda.</p>';
+          return;
+        }
+        container.innerHTML = this.comments.map(c => {
+          const post = this.posts.find(p => p.id === c.postId);
+          return `
+            <div class="p-4 rounded-xl border ${c.approved ? 'border-slate-200 bg-slate-50' : 'border-amber-300 bg-amber-50/50'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="font-bold text-sm text-slate-900">${this.escapeHtml(c.author)}</span>
+                  <span class="text-xs text-slate-400">• ${c.date}</span>
+                  ${c.approved
+                    ? '<span class="text-[11px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">Aprovado</span>'
+                    : '<span class="text-[11px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-bold">Pendente</span>'}
+                </div>
+                <p class="text-xs text-slate-500 mb-1.5">Em: <strong>${post ? post.title : 'Artigo removido'}</strong></p>
+                <p class="text-sm text-slate-700">${this.escapeHtml(c.text)}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${!c.approved ? `<button onclick="app.approveComment('${c.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Aprovar</button>` : ''}
+                <button onclick="app.deleteComment('${c.id}')" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold">Excluir</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      approveComment(id) {
+        const c = this.comments.find(x => x.id === id);
+        if (c) c.approved = true;
+        this.saveData();
+        this.renderAdminComments();
+        this.showToast('Comentário aprovado e visível no artigo.');
+      },
+
+      deleteComment(id) {
+        this.comments = this.comments.filter(x => x.id !== id);
+        this.saveData();
+        this.renderAdminComments();
+        this.showToast('Comentário excluído.');
+      },
+
+      // =========================================================
+      // GERADOR DE HTML ESTÁTICO (POST INDIVIDUAL & INDEX)
+      // =========================================================
+      buildTrackingHeadSnippet(post = null) {
+        let code = '';
+        if (this.settings.gtmId) {
+          code += `
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','${this.settings.gtmId}');<\/script>\n`;
+        }
+        if (this.settings.gaId) {
+          code += `
+  <!-- Google Analytics 4 / Google Ads Global Tag -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=${this.settings.gaId}"><\/script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '${this.settings.gaId}');
+    ${post && post.gadsEvent ? post.gadsEvent : ''}
+  <\/script>\n`;
+        } else if (post && post.gadsEvent) {
+          code += `
+  <!-- Evento Google Ads Específico do Post -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    ${post.gadsEvent}
+  <\/script>\n`;
+        }
+
+        if (this.settings.metaPixelId) {
+          code += `
+  <!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '${this.settings.metaPixelId}');
+    fbq('track', 'PageView');
+    ${post && post.metaEvent ? post.metaEvent : ''}
+  <\/script>\n`;
+        } else if (post && post.metaEvent) {
+          code += `
+  <!-- Evento Meta Pixel Específico do Post -->
+  <script>
+    if(typeof fbq === 'function') { ${post.metaEvent} }
+  <\/script>\n`;
+        }
+
+        if (this.settings.globalHeadScripts) {
+          code += `\n  <!-- Scripts Globais Customizados -->\n  ${this.settings.globalHeadScripts}\n`;
+        }
+        if (post && post.customScripts) {
+          code += `\n  <!-- Scripts Exclusivos desta Postagem -->\n  ${post.customScripts}\n`;
+        }
+        return code;
+      },
+
+      exportSinglePostHTML(postId) {
+        const post = this.posts.find(p => p.id === postId);
+        if (!post) return;
+
+        const related = this.getRelatedPosts(post, 3);
+        const approvedComments = this.comments.filter(c => c.postId === post.id && c.approved);
+        const canonicalUrl = `${this.settings.siteUrl}/${post.slug}.html`;
+        const waMsg = encodeURIComponent(`Olá! Li o artigo "${post.title}" e gostaria de solicitar um diagnóstico de riscos/seguros.`);
+
+        const schemaJson = JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Article",
+          "headline": post.metaTitle || post.title,
+          "description": post.metaDescription || post.excerpt,
+          "image": post.image,
+          "datePublished": post.date,
+          "author": { "@type": "Organization", "name": this.settings.blogTitle },
+          "publisher": { "@type": "Organization", "name": this.settings.blogTitle }
+        }, null, 2);
+
+        const htmlString = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${this.escapeHtml(post.metaTitle || post.title)} | ${this.escapeHtml(this.settings.blogTitle)}</title>
+  <meta name="description" content="${this.escapeHtml(post.metaDescription || post.excerpt)}" />
+  <meta name="keywords" content="${this.escapeHtml(post.tags.join(', '))}" />
+  <link rel="canonical" href="${canonicalUrl}" />
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="${this.escapeHtml(post.metaTitle || post.title)}" />
+  <meta property="og:description" content="${this.escapeHtml(post.metaDescription || post.excerpt)}" />
+  <meta property="og:image" content="${post.image}" />
+  <meta property="og:url" content="${canonicalUrl}" />
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+${schemaJson}
+  <\/script>
+${this.buildTrackingHeadSnippet(post)}
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .article-prose h2 { font-size: 1.5rem; font-weight: 700; color: #0f172a; margin-top: 2rem; margin-bottom: 0.75rem; }
+    .article-prose h3 { font-size: 1.25rem; font-weight: 600; color: #1e293b; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+    .article-prose p { margin-bottom: 1.15rem; line-height: 1.75; color: #334155; }
+    .article-prose ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1.25rem; color: #334155; }
+    .article-prose li { margin-bottom: 0.5rem; }
+    .article-prose blockquote { border-left: 4px solid #d97706; background: #fffbeb; padding: 1rem 1.25rem; margin: 1.5rem 0; font-style: italic; color: #78350f; }
+    .article-prose .risk-callout { background: #0f172a; color: #f8fafc; padding: 1.25rem 1.5rem; border-radius: 0.75rem; margin: 1.5rem 0; border-left: 4px solid #fbbf24; }
+    .article-prose .risk-callout strong { color: #fbbf24; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="bg-slate-900 text-white py-5 border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 flex items-center justify-between">
+      <a href="index.html" class="font-extrabold text-lg text-white flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+        <span>${this.escapeHtml(this.settings.blogTitle)}</span>
+      </a>
+      <a href="index.html" class="text-xs font-semibold text-amber-400 hover:underline">← Todos os Artigos</a>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-10">
+    <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <img src="${post.image}" alt="${this.escapeHtml(post.title)}" class="w-full h-72 object-cover" />
+      <div class="p-6 sm:p-10">
+        <span class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold uppercase">${this.escapeHtml(post.category)}</span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-4 mb-4 leading-tight">${this.escapeHtml(post.title)}</h1>
+        <p class="text-base sm:text-lg text-slate-600 mb-8 border-l-4 border-slate-300 pl-4">${this.escapeHtml(post.excerpt)}</p>
+        
+        <div class="article-prose">
+          ${post.content}
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap gap-2">
+          ${post.tags.map(t => `<span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">#${this.escapeHtml(t)}</span>`).join('')}
+        </div>
+
+        <!-- CTA Diagnóstico -->
+        <div class="mt-10 rounded-2xl bg-slate-900 p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div>
+            <span class="text-xs font-bold uppercase text-amber-400">Auditoria Preventiva</span>
+            <h3 class="text-xl font-bold mt-1">Proteja sua operação contra falhas de cobertura</h3>
+            <p class="text-sm text-slate-300 mt-1">Fale com um especialista em gestão de riscos corporativos.</p>
+          </div>
+          <a href="https://wa.me/${this.settings.whatsapp}?text=${waMsg}" target="_blank" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shrink-0">Solicitar Diagnóstico</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Quem viu este artigo também viu -->
+    <section class="mt-12">
+      <h2 class="text-xl font-bold text-slate-900 mb-4">Quem viu este artigo também viu</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        ${related.map(r => `
+          <a href="${r.slug}.html" class="bg-white p-5 rounded-xl border border-slate-200 hover:border-amber-400 transition block">
+            <span class="text-[11px] font-bold uppercase text-amber-700 bg-amber-50 px-2 py-0.5 rounded">${this.escapeHtml(r.category)}</span>
+            <h3 class="font-bold text-slate-900 text-sm mt-2 mb-2">${this.escapeHtml(r.title)}</h3>
+            <p class="text-xs text-slate-500">${this.escapeHtml(r.excerpt.slice(0, 100))}...</p>
+          </a>
+        `).join('')}
+      </div>
+    </section>
+
+    <!-- Comentários -->
+    <section class="mt-12 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
+      <h2 class="text-xl font-bold text-slate-900 mb-4">Comentários & Discussão Técnica</h2>
+      <form id="static-comment-form" class="space-y-3 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <input type="text" id="sc-name" required placeholder="Seu Nome / Cargo" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        <textarea id="sc-text" rows="3" required placeholder="Deixe sua dúvida ou comentário sobre esta apólice..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Publicar Comentário</button>
+      </form>
+      <div id="sc-list" class="space-y-3">
+        ${approvedComments.map(c => `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-sm text-slate-900">${this.escapeHtml(c.author)} <span class="text-xs font-normal text-slate-400">• ${c.date}</span></div>
+            <p class="text-sm text-slate-700 mt-1">${this.escapeHtml(c.text)}</p>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Persistência local de comentários na página estática
+    const key = 'comments_${post.slug}';
+    const listEl = document.getElementById('sc-list');
+    const saved = JSON.parse(localStorage.getItem(key) || '[]');
+    saved.forEach(c => {
+      listEl.insertAdjacentHTML('afterbegin', '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><div class="font-bold text-sm text-slate-900">' + c.name + '</div><p class="text-sm text-slate-700 mt-1">' + c.text + '</p></div>');
+    });
+    document.getElementById('static-comment-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('sc-name').value;
+      const text = document.getElementById('sc-text').value;
+      saved.push({ name, text });
+      localStorage.setItem(key, JSON.stringify(saved));
+      listEl.insertAdjacentHTML('afterbegin', '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><div class="font-bold text-sm text-slate-900">' + name + '</div><p class="text-sm text-slate-700 mt-1">' + text + '</p></div>');
+      this.reset();
+    });
+  <\/script>
+</body>
+</html>`;
+
+        this.openHtmlModal(`${post.slug}.html`, htmlString);
+      },
+
+      exportIndexHTML() {
+        const htmlString = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${this.escapeHtml(this.settings.blogTitle)} | ${this.escapeHtml(this.settings.blogSubtitle)}</title>
+  <meta name="description" content="Portal técnico de gestão de seguros empresariais, RC Profissional, D&O, frotas e engenharia de riscos." />
+${this.buildTrackingHeadSnippet(null)}
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="bg-slate-900 text-white py-10">
+    <div class="max-w-6xl mx-auto px-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-amber-400">${this.escapeHtml(this.settings.blogSubtitle)}</span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold mt-2">${this.escapeHtml(this.settings.blogTitle)}</h1>
+      <p class="text-slate-300 mt-2 max-w-2xl">Análises técnicas de apólices corporativas, subscrição e prevenção de sinistros.</p>
+    </div>
+  </header>
+  <main class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+    ${this.posts.map(p => `
+      <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+        <img src="${p.image}" alt="${this.escapeHtml(p.title)}" class="w-full h-52 object-cover" />
+        <div class="p-6 flex-grow flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase text-amber-700 bg-amber-50 px-2.5 py-1 rounded">${this.escapeHtml(p.category)}</span>
+            <h2 class="text-xl font-bold text-slate-900 mt-3 mb-2"><a href="${p.slug}.html" class="hover:text-amber-600">${this.escapeHtml(p.title)}</a></h2>
+            <p class="text-sm text-slate-600 mb-4">${this.escapeHtml(p.excerpt)}</p>
+          </div>
+          <a href="${p.slug}.html" class="text-xs font-bold text-slate-900 hover:text-amber-600">Ler artigo completo →</a>
+        </div>
+      </article>
+    `).join('')}
+  </main>
+</body>
+</html>`;
+        this.openHtmlModal('index.html', htmlString);
+      },
+
+      openHtmlModal(filename, code) {
+        document.getElementById('modal-html-filename').textContent = filename;
+        document.getElementById('modal-html-code').value = code;
+        const modal = document.getElementById('html-preview-modal');
+        modal.classList.remove('hidden');
+
+        document.getElementById('modal-download-btn').onclick = () => {
+          this.triggerDownload(filename, code, 'text/html');
+        };
+        lucide.createIcons();
+      },
+
+      closeHtmlModal() {
+        document.getElementById('html-preview-modal').classList.add('hidden');
+      },
+
+      copyModalHtml() {
+        const textarea = document.getElementById('modal-html-code');
+        textarea.select();
+        document.execCommand('copy');
+        this.showToast('Código HTML copiado para a área de transferência!');
+      },
+
+      triggerDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        this.showToast(`Arquivo "${filename}" baixado com sucesso!`);
+      },
+
+      // ==========================================
+      // BACKUP JSON & UTILITÁRIOS
+      // ==========================================
+      exportBackupJSON() {
+        const payload = JSON.stringify({
+          posts: this.posts,
+          comments: this.comments,
+          settings: this.settings
+        }, null, 2);
+        this.triggerDownload(`backup-blog-seguros-${new Date().toISOString().slice(0, 10)}.json`, payload, 'application/json');
+      },
+
+      importBackupJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (parsed.posts) this.posts = parsed.posts;
+            if (parsed.comments) this.comments = parsed.comments;
+            if (parsed.settings) this.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+            this.saveData();
+            this.applyGlobalBranding();
+            this.loadSettingsIntoForm();
+            this.renderAdminPostsTable();
+            this.showToast('Backup JSON restaurado com sucesso!');
+          } catch (err) {
+            this.showToast('Arquivo JSON inválido.');
+          }
+        };
+        reader.readAsText(file);
+      },
+
+      resetDemoData() {
+        this.posts = [...DEFAULT_POSTS];
+        this.comments = [...DEFAULT_COMMENTS];
+        this.settings = { ...DEFAULT_SETTINGS };
+        this.saveData();
+        this.applyGlobalBranding();
+        this.loadSettingsIntoForm();
+        this.renderAdminPostsTable();
+        this.showToast('Conteúdo original de gestão de seguros restaurado!');
+      },
+
+      escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      },
+
+      showToast(message) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-xl border border-amber-500/40 flex items-center gap-2.5 pointer-events-auto transition-all';
+        toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+    };
+
+    window.onload = function() {
+      app.init();
+    };
+  </script>
+</body>
+</html>
